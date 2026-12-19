@@ -30,3 +30,9 @@ Chronological log of AI-assisted work, design decisions, bugs caught, and manual
 
 - **Tests written:** Added `src/lib/auth.test.ts` (3 tests), `src/lib/authz.test.ts` (5 tests against an isolated in-memory libSQL DB), and `src/lib/import-service.test.ts` (5 tests including an in-memory PKZIP `.docx` fixture for `mammoth` and XSS stripping checks).
 - **Verification:** `npx tsc --noEmit`, `npm run build`, `npm test` (13/13 passing), and live HTTP smoke checks against `next start` covering login, create/patch/persist, share to Bob (editor) & Carol (viewer), viewer `403`, stranger `404`, `.md` import, and `.pdf` rejection.
+
+## M7 — Vercel Deployment Bug Caught & Fixed
+
+- **Bug caught on live Vercel deploy:** `/login` and `/api/auth/login` worked, while `/` and `/api/docs` crashed with `500` at module load time on Vercel.
+- **Root cause:** `sanitize-html@^2.15.0` resolved to `2.19.0`, which requires Node `>=22.12.0` (`require('htmlparser2')` on ESM `htmlparser2@12.0.0`), failing on Vercel's Node runtime (`ERR_REQUIRE_ESM`).
+- **Fix & verification:** Pinned `sanitize-html` to `2.14.0` (`htmlparser2@^8.0.0`, CJS-compatible) and removed `"sanitize-html"` from `serverExternalPackages` in `next.config.ts`, then re-ran `npm test` and `npm run build` before pushing to trigger Vercel redeploy.
