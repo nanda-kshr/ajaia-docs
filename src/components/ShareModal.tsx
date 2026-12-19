@@ -129,12 +129,12 @@ export function ShareModal({
       aria-modal="true"
       aria-labelledby="share-modal-title"
     >
-      <div className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2
               id="share-modal-title"
-              className="text-lg font-semibold text-slate-900"
+              className="break-words text-lg font-semibold text-slate-900"
             >
               Share &ldquo;{documentTitle}&rdquo;
             </h2>
@@ -146,45 +146,61 @@ export function ShareModal({
             type="button"
             onClick={onClose}
             aria-label="Close share dialog"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="shrink-0 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <form onSubmit={handleShareSubmit} className="mt-5 flex gap-2">
+        <form
+          onSubmit={handleShareSubmit}
+          className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center"
+        >
           <input
             type="email"
             required
-            list="demo-user-emails"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="teammate@demo.com"
-            className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:flex-1"
           />
-          <datalist id="demo-user-emails">
-            <option value="alice@demo.com" />
-            <option value="bob@demo.com" />
-            <option value="carol@demo.com" />
-          </datalist>
-          <select
-            aria-label="Permission role"
-            value={role}
-            onChange={(e) => setRole(e.target.value as ShareRole)}
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
-          >
-            <option value="viewer">Viewer</option>
-            <option value="editor">Editor</option>
-          </select>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
-          >
-            <UserPlus className="h-4 w-4" />
-            <span>{submitting ? "Sharing..." : "Share"}</span>
-          </button>
+          <div className="flex items-center gap-2 sm:shrink-0">
+            <select
+              aria-label="Permission role"
+              value={role}
+              onChange={(e) => setRole(e.target.value as ShareRole)}
+              className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none sm:flex-initial"
+            >
+              <option value="viewer">Viewer</option>
+              <option value="editor">Editor</option>
+            </select>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-60"
+            >
+              <UserPlus className="h-4 w-4" />
+              <span>{submitting ? "Sharing..." : "Share"}</span>
+            </button>
+          </div>
         </form>
+
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <span>Quick fill:</span>
+          {["alice@demo.com", "bob@demo.com", "carol@demo.com"].map((demoEmail) => (
+            <button
+              key={demoEmail}
+              type="button"
+              onClick={() => {
+                setEmail(demoEmail);
+                setError(null);
+              }}
+              className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] text-slate-700 hover:border-blue-300 hover:bg-blue-50"
+            >
+              {demoEmail}
+            </button>
+          ))}
+        </div>
 
         {error && (
           <div
@@ -219,7 +235,7 @@ export function ShareModal({
                     </p>
                     <p className="truncate text-xs text-slate-500">{s.email}</p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2">
                     <select
                       aria-label={`Role for ${s.email}`}
                       value={s.role}
