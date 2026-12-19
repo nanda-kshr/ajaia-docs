@@ -1,0 +1,11 @@
+Ajaia Docs — Kickoff Notes
+
+Agenda:
+- Review core rich-text editor requirements
+- Confirm owner, editor, and viewer sharing roles
+- Validate .txt, .md, and .docx upload conversion
+
+Action Items:
+Alice will finalize the architecture note.
+Bob will verify editor autosave behavior.
+Carol will test read-only viewer restrictions.
