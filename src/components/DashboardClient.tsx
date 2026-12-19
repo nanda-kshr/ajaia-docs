@@ -6,10 +6,12 @@ import { useRef, useState, type ChangeEvent } from "react";
 import {
   FilePlus2,
   FileText,
+  Loader2,
   Trash2,
   Upload,
   Users,
 } from "lucide-react";
+import { TopProgressBar } from "./TopProgressBar";
 import type { DocListItem } from "@/lib/docs-service";
 import {
   ALLOWED_IMPORT_EXTENSIONS,
@@ -32,6 +34,7 @@ export function DashboardClient({
   const [shared] = useState<DocListItem[]>(initialShared);
   const [creating, setCreating] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [openingDocId, setOpeningDocId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function handleCreateDoc() {
@@ -46,12 +49,12 @@ export function DashboardClient({
       const data = await res.json();
       if (!res.ok) {
         setError(data?.error?.message ?? "Failed to create document");
+        setCreating(false);
         return;
       }
       router.push(`/docs/${data.document.id}`);
     } catch {
       setError("Network error while creating document");
-    } finally {
       setCreating(false);
     }
   }
@@ -95,12 +98,12 @@ export function DashboardClient({
       const data = await res.json();
       if (!res.ok) {
         setError(data?.error?.message ?? "Failed to import file");
+        setUploading(false);
         return;
       }
       router.push(`/docs/${data.document.id}`);
     } catch {
       setError("Network error while importing file");
-    } finally {
       setUploading(false);
     }
   }
@@ -125,6 +128,7 @@ export function DashboardClient({
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      {(creating || uploading || openingDocId !== null) && <TopProgressBar />}
       {/* Action Bar */}
       <div className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center">
         <div>
@@ -204,9 +208,14 @@ export function DashboardClient({
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/docs/${doc.id}`}
+                      onClick={() => setOpeningDocId(doc.id)}
                       className="flex items-start gap-2 text-base font-semibold text-slate-900 hover:text-blue-600"
                     >
-                      <FileText className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                      {openingDocId === doc.id ? (
+                        <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-blue-600" />
+                      ) : (
+                        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                      )}
                       <span className="line-clamp-2">{doc.title}</span>
                     </Link>
                     <span className="shrink-0 rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
@@ -260,12 +269,17 @@ export function DashboardClient({
               <Link
                 key={doc.id}
                 href={`/docs/${doc.id}`}
+                onClick={() => setOpeningDocId(doc.id)}
                 className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-start gap-2 text-base font-semibold text-slate-900">
-                      <FileText className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                      {openingDocId === doc.id ? (
+                        <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-blue-600" />
+                      ) : (
+                        <FileText className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                      )}
                       <span className="line-clamp-2">{doc.title}</span>
                     </div>
                     <span

@@ -356,7 +356,15 @@ export function DocumentEditor({
         )}
 
         <div className="tiptap-editor px-8 py-6 sm:px-12 sm:py-8">
-          <EditorContent editor={editor} />
+          {editor ? (
+            <EditorContent editor={editor} />
+          ) : (
+            <div className="space-y-3 py-2" aria-label="Loading editor">
+              <div className="h-6 w-1/2 animate-pulse rounded bg-slate-100" />
+              <div className="h-4 w-full animate-pulse rounded bg-slate-100" />
+              <div className="h-4 w-4/5 animate-pulse rounded bg-slate-100" />
+            </div>
+          )}
         </div>
       </div>
 
