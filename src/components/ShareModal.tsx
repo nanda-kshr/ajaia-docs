@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Trash2, UserPlus, X } from "lucide-react";
+import { ChevronDown, Trash2, UserPlus, X } from "lucide-react";
 import type { ShareRole } from "@/db/schema";
 
 interface ShareEntry {
@@ -165,15 +165,18 @@ export function ShareModal({
             className="w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 sm:flex-1"
           />
           <div className="flex items-center gap-2 sm:shrink-0">
-            <select
-              aria-label="Permission role"
-              value={role}
-              onChange={(e) => setRole(e.target.value as ShareRole)}
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-800 focus:border-blue-500 focus:outline-none sm:flex-initial"
-            >
-              <option value="viewer">Viewer</option>
-              <option value="editor">Editor</option>
-            </select>
+            <div className="relative flex-1 sm:flex-initial">
+              <select
+                aria-label="Permission role"
+                value={role}
+                onChange={(e) => setRole(e.target.value as ShareRole)}
+                className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2 pl-3 pr-8 text-sm text-slate-800 focus:border-blue-500 focus:outline-none"
+              >
+                <option value="viewer">Viewer</option>
+                <option value="editor">Editor</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+            </div>
             <button
               type="submit"
               disabled={submitting}
@@ -236,17 +239,20 @@ export function ShareModal({
                     <p className="truncate text-xs text-slate-500">{s.email}</p>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <select
-                      aria-label={`Role for ${s.email}`}
-                      value={s.role}
-                      onChange={(e) =>
-                        handleRoleChange(s.email, e.target.value as ShareRole)
-                      }
-                      className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-700"
-                    >
-                      <option value="viewer">Viewer</option>
-                      <option value="editor">Editor</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        aria-label={`Role for ${s.email}`}
+                        value={s.role}
+                        onChange={(e) =>
+                          handleRoleChange(s.email, e.target.value as ShareRole)
+                        }
+                        className="appearance-none rounded-md border border-slate-300 bg-white py-1 pl-2.5 pr-7 text-xs font-medium text-slate-700 focus:border-blue-500 focus:outline-none"
+                      >
+                        <option value="viewer">Viewer</option>
+                        <option value="editor">Editor</option>
+                      </select>
+                      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+                    </div>
                     <button
                       type="button"
                       onClick={() => handleRevoke(s.userId)}
