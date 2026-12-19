@@ -2,7 +2,8 @@
 
 ## Live URL & Demo Credentials
 
-- **Live URL:** Pending Turso + Vercel publish (not deployed yet because `turso` and `vercel` CLIs/credentials are not configured in this environment — see deployment steps in [`README.md`](./README.md)).
+- **Live URL:** `https://ajaia-docs-beastuserbots-projects.vercel.app/` (verified end-to-end in a fresh browser and via live API smoke checks)
+- **GitHub Repository:** `https://github.com/nanda-kshr/ajaia-docs`
 - **Video Walkthrough:** Placeholder in [`VIDEO_LINK.txt`](./VIDEO_LINK.txt)
 - **Walkthrough Script:** [`WALKTHROUGH_SCRIPT.md`](./WALKTHROUGH_SCRIPT.md)
 - **Test Credentials (shown on `/login`):**
@@ -30,13 +31,13 @@
 - Create, rename, rich-text edit (bold, italic, underline, H1–H3, bullet & numbered lists), debounced autosave with `Saving… / Saved / Error` indicator, delete, and persistence across refresh
 - Owner-only sharing by email (`viewer` / `editor`), role updates, revocation, separate dashboard sections with owner & role badges, read-only editor for viewers, and server-side `403` / `404` enforcement
 - `.txt`, `.md`, and `.docx` upload import (2 MB limit) creating a new editable sanitized document, with clear errors for invalid/empty/oversized/corrupt files
+- Live production deployment on Vercel (`https://ajaia-docs-beastuserbots-projects.vercel.app/`) + Turso (`libsql://prod-db-nandakshr.aws-ap-south-1.turso.io`) verified end-to-end in a fresh browser
 - Automated test suite (`npm test` -> 3 files, 13 tests passing) and production build (`npm run build` passing)
 
 ## What Is Incomplete
 
-- Live production deployment on Vercel + Turso (ready in code/config; awaits Turso DB creation and Vercel project deploy)
 - Walkthrough video recording (link placeholder in `VIDEO_LINK.txt`)
-- Optional stretch feature (Markdown export / version history) intentionally deferred until live deployment is verified
+- Optional stretch feature (Markdown export / version history) intentionally deferred until after core delivery & verification
 
 ## What I Would Build Next (With 2–4 More Hours)
 
