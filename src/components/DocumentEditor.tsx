@@ -40,6 +40,60 @@ interface DocumentEditorProps {
   };
 }
 
+interface LocalDraft {
+  title: string;
+  content: string;
+  baseUpdatedAt: number;
+  savedLocallyAt: number;
+}
+
+function getDraftStorageKey(docId: string): string {
+  return `ajaia_draft_${docId}`;
+}
+
+function readLocalDraft(docId: string): LocalDraft | null {
+  try {
+    const raw = window.localStorage.getItem(getDraftStorageKey(docId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalDraft>;
+    if (
+      typeof parsed.title !== "string" ||
+      typeof parsed.content !== "string" ||
+      typeof parsed.baseUpdatedAt !== "number"
+    ) {
+      return null;
+    }
+    return {
+      title: parsed.title,
+      content: parsed.content,
+      baseUpdatedAt: parsed.baseUpdatedAt,
+      savedLocallyAt:
+        typeof parsed.savedLocallyAt === "number" ? parsed.savedLocallyAt : 0,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalDraft(docId: string, draft: LocalDraft): void {
+  try {
+    window.localStorage.setItem(
+      getDraftStorageKey(docId),
+      JSON.stringify(draft),
+    );
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function clearLocalDraft(docId: string): void {
+  try {
+    window.localStorage.removeItem(getDraftStorageKey(docId));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function DocumentEditor({
   initialDoc,
   role,
@@ -55,12 +109,25 @@ export function DocumentEditor({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<number>(initialDoc.updatedAt);
   const [shareOpen, setShareOpen] = useState(false);
+  const [conflictDraft, setConflictDraft] = useState<LocalDraft | null>(null);
 
   const latestTitleRef = useRef(initialDoc.title);
   const latestContentRef = useRef(initialDoc.content);
+  const baseUpdatedAtRef = useRef(initialDoc.updatedAt);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inFlightRef = useRef(false);
   const pendingResaveRef = useRef(false);
+  const restoredDraftRef = useRef(false);
+
+  const saveDraftLocally = useCallback(() => {
+    if (isViewer) return;
+    writeLocalDraft(initialDoc.id, {
+      title: latestTitleRef.current.trim() || "Untitled document",
+      content: latestContentRef.current,
+      baseUpdatedAt: baseUpdatedAtRef.current,
+      savedLocallyAt: Date.now(),
+    });
+  }, [initialDoc.id, isViewer]);
 
   const persistChanges = useCallback(async () => {
     if (isViewer) return;
@@ -91,11 +158,22 @@ export function DocumentEditor({
         setSaveError(data?.error?.message ?? "Failed to save changes");
         return;
       }
-      setLastSavedAt(data?.document?.updatedAt ?? Date.now());
+      const nextUpdatedAt = data?.document?.updatedAt ?? Date.now();
+      baseUpdatedAtRef.current = nextUpdatedAt;
+      setLastSavedAt(nextUpdatedAt);
+
+      const currentTitle = latestTitleRef.current.trim() || "Untitled document";
+      if (
+        currentTitle === payload.title &&
+        latestContentRef.current === payload.content
+      ) {
+        clearLocalDraft(initialDoc.id);
+      }
       setSaveStatus("saved");
     } catch {
+      saveDraftLocally();
       setSaveStatus("error");
-      setSaveError("Network error while saving");
+      setSaveError("Offline — saved locally, will sync when online");
     } finally {
       inFlightRef.current = false;
       if (pendingResaveRef.current) {
@@ -103,10 +181,11 @@ export function DocumentEditor({
         void persistChanges();
       }
     }
-  }, [initialDoc.id, isViewer]);
+  }, [initialDoc.id, isViewer, saveDraftLocally]);
 
   const scheduleAutosave = useCallback(() => {
     if (isViewer) return;
+    saveDraftLocally();
     setSaveStatus("saving");
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -115,7 +194,7 @@ export function DocumentEditor({
       timerRef.current = null;
       void persistChanges();
     }, 700);
-  }, [isViewer, persistChanges]);
+  }, [isViewer, persistChanges, saveDraftLocally]);
 
   useEffect(() => {
     return () => {
@@ -124,6 +203,29 @@ export function DocumentEditor({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (isViewer) return;
+
+    function handleOnline() {
+      if (readLocalDraft(initialDoc.id) || saveStatus === "error") {
+        void persistChanges();
+      }
+    }
+
+    function handleBeforeUnload(e: BeforeUnloadEvent) {
+      if (saveStatus === "saving" || saveStatus === "error") {
+        e.preventDefault();
+      }
+    }
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [initialDoc.id, isViewer, persistChanges, saveStatus]);
 
   const editor = useEditor({
     extensions: [
@@ -141,6 +243,39 @@ export function DocumentEditor({
       scheduleAutosave();
     },
   });
+
+  useEffect(() => {
+    if (isViewer || !editor || restoredDraftRef.current) return;
+    restoredDraftRef.current = true;
+
+    const draft = readLocalDraft(initialDoc.id);
+    if (!draft) return;
+
+    const differsFromServer =
+      draft.title !== initialDoc.title || draft.content !== initialDoc.content;
+    if (!differsFromServer) {
+      clearLocalDraft(initialDoc.id);
+      return;
+    }
+
+    if (draft.baseUpdatedAt >= initialDoc.updatedAt) {
+      setTitle(draft.title);
+      latestTitleRef.current = draft.title;
+      latestContentRef.current = draft.content;
+      editor.commands.setContent(draft.content, false);
+      void persistChanges();
+    } else {
+      setConflictDraft(draft);
+    }
+  }, [
+    editor,
+    initialDoc.content,
+    initialDoc.id,
+    initialDoc.title,
+    initialDoc.updatedAt,
+    isViewer,
+    persistChanges,
+  ]);
 
   function handleTitleChange(nextTitle: string) {
     if (isViewer) return;
@@ -266,6 +401,43 @@ export function DocumentEditor({
             You have <strong>Viewer</strong> access to this document (owned by{" "}
             {owner.name}). Editing is disabled.
           </span>
+        </div>
+      )}
+
+      {/* Offline draft conflict banner */}
+      {conflictDraft && !isViewer && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          <span>
+            An unsaved offline draft from{" "}
+            {new Date(conflictDraft.savedLocallyAt).toLocaleTimeString()} was
+            found, while a newer version exists on the server.
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setTitle(conflictDraft.title);
+                latestTitleRef.current = conflictDraft.title;
+                latestContentRef.current = conflictDraft.content;
+                editor?.commands.setContent(conflictDraft.content, false);
+                setConflictDraft(null);
+                void persistChanges();
+              }}
+              className="rounded border border-amber-300 bg-white px-2.5 py-1 font-medium text-amber-900 hover:bg-amber-100"
+            >
+              Restore offline draft
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                clearLocalDraft(initialDoc.id);
+                setConflictDraft(null);
+              }}
+              className="rounded px-2 py-1 text-amber-800 hover:bg-amber-100"
+            >
+              Discard
+            </button>
+          </div>
         </div>
       )}
 
