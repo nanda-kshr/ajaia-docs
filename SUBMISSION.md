@@ -4,7 +4,7 @@
 
 - **Live URL:** `https://ajaia-docs-beastuserbots-projects.vercel.app/` (verified end-to-end in a fresh browser and via live API smoke checks)
 - **GitHub Repository:** `https://github.com/nanda-kshr/ajaia-docs`
-- **Video Walkthrough:** Placeholder in [`VIDEO_LINK.txt`](./VIDEO_LINK.txt)
+- **Video Walkthrough:** https://youtu.be/c-YGZmrrt6U (also in [`VIDEO_LINK.txt`](./VIDEO_LINK.txt))
 - **Walkthrough Script:** [`WALKTHROUGH_SCRIPT.md`](./WALKTHROUGH_SCRIPT.md)
 - **Test Credentials (shown on `/login`):**
   - `alice@demo.com` / `password123`
@@ -36,7 +36,6 @@
 
 ## What Is Incomplete
 
-- Walkthrough video recording (link placeholder in `VIDEO_LINK.txt`)
 - Optional stretch feature (Markdown export / version history) intentionally deferred until after core delivery & verification
 
 ## What I Would Build Next (With 2–4 More Hours)

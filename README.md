@@ -2,6 +2,9 @@
 
 A lightweight collaborative rich-text document editor built with Next.js (App Router), TypeScript, Tailwind CSS, TipTap, Drizzle ORM, and libSQL (local SQLite in dev, Turso in production).
 
+- **Live URL:** https://ajaia-docs-beastuserbots-projects.vercel.app/
+- **Walkthrough Video:** https://youtu.be/c-YGZmrrt6U
+
 ## Quick Start (3 Commands)
 
 ```bash
